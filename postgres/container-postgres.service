@@ -1,0 +1,54 @@
+[Unit]
+Description=PostgreSQL 16 Podman Container
+Documentation=https://www.postgresql.org/docs/16/
+Wants=network-online.target
+After=network-online.target
+RequiresMountsFor=%t/containers
+
+[Service]
+Environment=PODMAN_SYSTEMD_UNIT=%n
+Restart=always
+RestartSec=10
+TimeoutStartSec=120
+TimeoutStopSec=70
+
+# Load environment variables from file (optional)
+EnvironmentFile=%h/.config/postgres/postgres.env
+
+# Stop container
+ExecStop=/usr/bin/podman stop --ignore --cidfile=%t/%n.ctr-id --time 10
+
+# cleanup
+ExecStopPost=/usr/bin/podman rm --force --ignore --cidfile=%t/%n.ctr-id
+
+# start container
+ExecStartPre=/usr/bin/rm -f %t/%n.ctr-id
+ExecStart=/usr/bin/podman run \
+    --cidfile=%t/%n.ctr-id \
+    --cgroups=no-conmon \
+    --rm \
+    --sdnotify=conmon \
+    --replace \
+    --name postgres \
+    --detach \
+    --cpus=4 \
+    --memory=4g \
+    --memory-swap=4g \
+    --publish 192.168.56.101:5432:5432 \
+    --publish 127.0.0.1:5432:5432 \
+    --volume postgres-data:/var/lib/postgresql/data:Z \
+    --env "POSTGRES_PASSWORD=${POSTGRES_PASSWORD}" \
+    --env "POSTGRES_USER=${POSTGRES_USER}" \
+    --env "POSTGRES_DB=${POSTGRES_DB}" \
+    --env "POSTGRES_INITDB_ARGS=--encoding=UTF8 --locale=en_US.UTF-8" \
+    --health-cmd="pg_isready -U ${POSTGRES_USER}" \
+    --health-interval=10s \
+    --health-timeout=5s \
+    --health-retries=5 \
+    docker.io/library/postgres:16
+
+Type=notify
+NotifyAccess=all
+
+[Install]
+WantedBy=default.target
