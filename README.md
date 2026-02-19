@@ -23,3 +23,16 @@ Production-ready PostgreSQL 16 database server with:
 - Persistent data storage
 - Health checks
 - UTF-8 encoding with en_US.UTF-8 locale
+
+### OpenLDAP
+**Location:** [`openldap/`](openldap/)
+
+⚠️ **Development-only** OpenLDAP directory server (uses outdated image with security vulnerabilities):
+- Automatic startup via systemd --user
+- Network binding on specific interfaces (192.168.56.101:3389/6636, 127.0.0.1:3389/6636)
+- Port mapping for rootless operation (3389→389 LDAP, 6636→636 LDAPS)
+- Resource limits (2 CPUs, 2GB RAM)
+- Persistent data and configuration storage
+- TLS/SSL support with self-signed certificates
+- Comprehensive user management and ACL documentation
+- **FOR LOCAL DEVELOPMENT ONLY - DO NOT EXPOSE TO INTERNET**

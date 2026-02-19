@@ -23,9 +23,7 @@ Automatically managed PostgreSQL 16 container with systemd --user integration.
 - [Configuration](#configuration)
   - [Environment Variables](#environment-variables)
   - [Network Binding Adjustment](#network-binding-adjustment)
-- [Advanced Configuration](#advanced-configuration)
   - [Resource Limits](#resource-limits)
-  - [Database Encoding and Locale](#database-encoding-and-locale)
 - [Backup and Restore](#backup-and-restore)
   - [Logical Backup (pg_dump)](#logical-backup-pg_dump)
   - [Restore](#restore)
@@ -47,12 +45,7 @@ Automatically managed PostgreSQL 16 container with systemd --user integration.
   - [Container Doesn't Run After Reboot](#container-doesnt-run-after-reboot)
   - [Data Loss](#data-loss)
   - [Performance Issues](#performance-issues)
-- [Security](#security)
-  - [Best Practices](#best-practices)
-  - [Access Control](#access-control)
 - [Uninstallation](#uninstallation)
-- [Additional Resources](#additional-resources)
-- [Support](#support)
 
 
 ## Overview

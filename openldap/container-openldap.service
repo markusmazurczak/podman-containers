@@ -1,0 +1,69 @@
+[Unit]
+Description=OpenLDAP Podman Container
+Documentation=https://github.com/osixia/docker-openldap
+Wants=network-online.target
+After=network-online.target
+RequiresMountsFor=%t/containers
+
+[Service]
+Environment=PODMAN_SYSTEMD_UNIT=%n
+Restart=always
+RestartSec=10
+TimeoutStartSec=120
+TimeoutStopSec=70
+
+# Load environment variables from file
+EnvironmentFile=%h/.config/openldap/openldap.env
+
+# Stop container
+ExecStop=/usr/bin/podman stop --ignore --cidfile=%t/%n.ctr-id --time 10
+
+# Cleanup
+ExecStopPost=/usr/bin/podman rm --force --ignore --cidfile=%t/%n.ctr-id
+
+# Start container
+ExecStartPre=/usr/bin/rm -f %t/%n.ctr-id
+ExecStart=/usr/bin/podman run \
+    --cidfile=%t/%n.ctr-id \
+    --cgroups=no-conmon \
+    --rm \
+    --sdnotify=conmon \
+    --replace \
+    --name openldap \
+    --detach \
+    --cpus=2 \
+    --memory=2g \
+    --memory-swap=2g \
+    --publish 192.168.56.101:3389:389 \
+    --publish 127.0.0.1:3389:389 \
+    --publish 192.168.56.101:6636:636 \
+    --publish 127.0.0.1:6636:636 \
+    --volume openldap-data:/var/lib/ldap:Z \
+    --volume openldap-config:/etc/ldap/slapd.d:Z \
+    --env "LDAP_ORGANISATION=${LDAP_ORGANISATION}" \
+    --env "LDAP_DOMAIN=${LDAP_DOMAIN}" \
+    --env "LDAP_BASE_DN=${LDAP_BASE_DN}" \
+    --env "LDAP_ADMIN_PASSWORD=${LDAP_ADMIN_PASSWORD}" \
+    --env "LDAP_CONFIG_PASSWORD=${LDAP_CONFIG_PASSWORD}" \
+    --env "LDAP_READONLY_USER=false" \
+    --env "LDAP_RFC2307BIS_SCHEMA=false" \
+    --env "LDAP_BACKEND=mdb" \
+    --env "LDAP_TLS=true" \
+    --env "LDAP_TLS_CRT_FILENAME=ldap.crt" \
+    --env "LDAP_TLS_KEY_FILENAME=ldap.key" \
+    --env "LDAP_TLS_DH_PARAM_FILENAME=dhparam.pem" \
+    --env "LDAP_TLS_CA_CRT_FILENAME=ca.crt" \
+    --env "LDAP_TLS_ENFORCE=false" \
+    --env "LDAP_TLS_CIPHER_SUITE=SECURE256:+SECURE128:-VERS-TLS-ALL:+VERS-TLS1.2:-RSA:-DHE-DSS:-CAMELLIA-128-CBC:-CAMELLIA-256-CBC" \
+    --env "LDAP_TLS_VERIFY_CLIENT=demand" \
+    --env "LDAP_REPLICATION=false" \
+    --env "KEEP_EXISTING_CONFIG=false" \
+    --env "LDAP_REMOVE_CONFIG_AFTER_SETUP=true" \
+    --env "LDAP_SSL_HELPER_PREFIX=ldap" \
+    docker.io/osixia/openldap:1.5.0
+
+Type=notify
+NotifyAccess=all
+
+[Install]
+WantedBy=default.target
